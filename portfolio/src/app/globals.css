@@ -1,11 +1,18 @@
 @import "tailwindcss";
 
+/* `light:` utilities apply when <html data-theme="light"> (set by next-themes). */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 /*
  * Design tokens — "Built live by agents" concept.
  *
- * One dark palette: near-black canvas, warm off-white type, a single loud
- * burnt-orange accent. Every color used anywhere in the UI should resolve
- * through one of these variables — no magic hex values in components.
+ * Two palettes on the same tokens. Dark (the original): near-black canvas,
+ * warm off-white type, a single loud burnt-orange accent. Light: warm paper,
+ * near-black type, a deeper orange that still reads as text on white.
+ * next-themes sets data-theme on <html> (following the visitor's system
+ * setting until they pick one with the header toggle). Every color used
+ * anywhere in the UI should resolve through one of these variables — no
+ * magic hex values in components.
  * Agent colors (the swarm overlay) live in src/components/agents/roster.ts.
  */
 
@@ -24,10 +31,44 @@
   --color-accent-soft: #ff8a57;
   --color-accent-ink: #120700; /* text on an accent fill */
   --color-edge: #6b8f8c;
+  --color-ok: #3ddc84; /* "live" / "done" green */
+
+  /* Surfaces that float over content (header pill, agents dock). */
+  --color-glass: rgb(13 13 15 / 0.82);
+  --color-hover: rgb(255 255 255 / 0.05);
+  --shadow-glass: rgb(0 0 0 / 0.5);
+  --hero-text-shadow: rgb(0 0 0 / 0.6);
+  --grid-line: rgb(255 255 255 / 0.025);
+  --grain-opacity: 0.05;
 
   --font-sans: var(--font-plex-sans);
   --font-mono: var(--font-plex-mono);
   --font-display: var(--font-anton);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #f6f3ec;
+  --color-bg-raised: #ffffff;
+  --color-bg-sunken: #ece8df;
+  --color-fg: #151412;
+  --color-fg-muted: #5f5c56;
+  --color-border: #e0dbd0;
+  --color-border-strong: #c9c2b4;
+
+  --color-accent: #c2410c; /* 4.7:1 on the paper bg — #ff5b1f is only 2.8:1 */
+  --color-accent-soft: #e8500f;
+  --color-accent-ink: #ffffff;
+  --color-edge: #4f716e;
+  --color-ok: #15803d;
+
+  --color-glass: rgb(255 255 255 / 0.8);
+  --color-hover: rgb(0 0 0 / 0.05);
+  --shadow-glass: rgb(60 45 20 / 0.12);
+  --hero-text-shadow: rgb(246 243 236 / 0.7);
+  --grid-line: rgb(0 0 0 / 0.04);
+  --grain-opacity: 0.035;
 }
 
 @theme inline {
@@ -42,6 +83,7 @@
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-ink: var(--color-accent-ink);
   --color-edge: var(--color-edge);
+  --color-ok: var(--color-ok);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-display: var(--font-display);
@@ -88,19 +130,19 @@ body {
 /* Faint blueprint grid behind the whole page. */
 .blueprint {
   background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-/* Grain overlay to take the digital edge off the black. */
+/* Grain overlay to take the digital edge off the flat background. */
 .grain::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.05;
+  opacity: var(--grain-opacity);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 }
@@ -274,10 +316,10 @@ html.agents.boot-done .boot {
 @keyframes pulse-dot {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(61 220 132 / 0.6);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ok) 60%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 5px rgb(61 220 132 / 0);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-ok) 0%, transparent);
   }
 }
 .live-dot {

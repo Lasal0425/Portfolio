@@ -644,6 +644,11 @@ export class Swarm {
     c.clearRect(0, 0, this.vw, this.vh);
     c.textBaseline = "alphabetic";
 
+    // Ghost wireframes are faint ink on the page: white on dark, black on light.
+    const light = document.documentElement.dataset.theme === "light";
+    const ghostLine = light ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.07)";
+    const ghostFill = light ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.035)";
+
     // 1. Wireframe ghosts of everything not yet built.
     c.lineWidth = 1;
     c.setLineDash([3, 4]);
@@ -651,13 +656,13 @@ export class Swarm {
       if (this.tasks.some((t) => t.el === el)) continue;
       const r = this.vrect(el);
       if (r.w === 0 || r.y > this.vh || r.y + r.h < 0) continue;
-      c.strokeStyle = "rgba(255,255,255,0.07)";
+      c.strokeStyle = ghostLine;
       c.strokeRect(Math.round(r.x) + 0.5, Math.round(r.y) + 0.5, Math.round(r.w), Math.round(r.h));
       const kind = kindOf(el);
       if (kind === "text" || kind === "title") {
         const rows = kind === "text" ? Math.max(1, Math.min(6, Math.round(r.h / 24))) : 1;
         const rowH = r.h / rows;
-        c.fillStyle = "rgba(255,255,255,0.035)";
+        c.fillStyle = ghostFill;
         for (let i = 0; i < rows; i++) {
           const bh = kind === "title" ? Math.min(rowH * 0.5, 28) : 6;
           c.fillRect(r.x + 6, r.y + rowH * i + (rowH - bh) / 2, (r.w - 12) * (i === rows - 1 && rows > 1 ? 0.55 : 0.92), bh);
@@ -669,7 +674,7 @@ export class Swarm {
     // 2. Active selection boxes.
     for (const t of this.tasks) {
       const a = t.agent;
-      const color = a?.color ?? "#ffffff";
+      const color = a?.color ?? (light ? "#151412" : "#ffffff");
       const r = this.vrect(t.el, true);
       if (r.y > this.vh + 50 || r.y + r.h < -50) continue;
       const x = Math.round(r.x) + 0.5;

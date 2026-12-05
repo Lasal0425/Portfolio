@@ -71,7 +71,7 @@ export function Hero() {
           <h1
             data-build="title"
             data-label="h1 · name"
-            className="font-display mt-2 text-[clamp(3.4rem,7.6vw,8.6rem)] text-[var(--color-fg)] [text-shadow:0_4px_30px_rgba(0,0,0,0.6)]"
+            className="font-display mt-2 text-[clamp(3.4rem,7.6vw,8.6rem)] text-[var(--color-fg)] [text-shadow:0_4px_30px_var(--hero-text-shadow)]"
           >
             <span className="block">{first}</span>
             <span className="block">

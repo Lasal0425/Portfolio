@@ -138,10 +138,10 @@ export function AgentSwarm() {
 
       {/* Dock */}
       <div className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 sm:bottom-5">
-        <div className="flex max-w-full items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-[#0d0d0f]/85 p-1 pl-3 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[var(--color-fg-muted)] shadow-[0_10px_40px_rgba(0,0,0,0.6)] backdrop-blur-md sm:gap-2 sm:text-[0.66rem]">
+        <div className="flex max-w-full items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-glass)] p-1 pl-3 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[var(--color-fg-muted)] shadow-[0_10px_40px_var(--shadow-glass)] backdrop-blur-md sm:gap-2 sm:text-[0.66rem]">
           <span className="flex items-center gap-2 whitespace-nowrap text-[var(--color-fg)]">
             <span
-              className={`h-2 w-2 rounded-full ${enabled ? "live-dot bg-[#3ddc84]" : "bg-[var(--color-fg-muted)]"}`}
+              className={`h-2 w-2 rounded-full ${enabled ? "live-dot bg-[var(--color-ok)]" : "bg-[var(--color-fg-muted)]"}`}
             />
             {enabled ? `${stats?.live ?? ROSTER.length} agents live` : "agents paused"}
           </span>
@@ -150,7 +150,7 @@ export function AgentSwarm() {
 
           <span className="hidden items-center gap-2 whitespace-nowrap sm:flex" aria-live="polite">
             {stats?.complete ? (
-              <span className="text-[#3ddc84]">
+              <span className="text-[var(--color-ok)]">
                 build complete ✓{stats.elapsedMs > 200 ? ` ${(stats.elapsedMs / 1000).toFixed(1)}s` : ""}
               </span>
             ) : (
@@ -252,7 +252,7 @@ function BootScreen() {
           <li key={a.name} className="boot-item flex items-center gap-1.5" style={{ animationDelay: `${120 + i * 105}ms` }}>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />
             {a.name}
-            <span className="text-[#3ddc84]">ok</span>
+            <span className="text-[var(--color-ok)]">ok</span>
           </li>
         ))}
       </ul>

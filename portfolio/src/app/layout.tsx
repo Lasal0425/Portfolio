@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono, Anton } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { profile } from "@/lib/content";
@@ -36,7 +37,7 @@ const anton = Anton({
  */
 const agentsBootScript = `(function(){try{var d=document.documentElement;if(location.pathname!=='/')return;if(localStorage.getItem('agents')==='off')return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('agents');if(!sessionStorage.getItem('agents-booted')){d.classList.add('booting');sessionStorage.setItem('agents-booted','1');}window.__agentsBoot=Date.now();setTimeout(function(){if(!window.__agentsAlive){d.classList.remove('agents','booting');}},6000);}catch(e){}})();`;
 
-const siteUrl = "https://portfolio-murex-five-37.vercel.app";
+const siteUrl = "https://lasal-portfolio.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -84,9 +85,13 @@ export default function RootLayout({
             __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <SiteHeader />
-        <div className="relative z-[2] flex-1">{children}</div>
-        <SiteFooter />
+        {/* data-theme on <html>; follows the visitor's system setting until
+            they choose with the header toggle (stored in localStorage). */}
+        <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <SiteHeader />
+          <div className="relative z-[2] flex-1">{children}</div>
+          <SiteFooter />
+        </ThemeProvider>
       </body>
     </html>
   );

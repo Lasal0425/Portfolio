@@ -1,0 +1,51 @@
+## The idea
+
+My final-year project at IIT (University of Westminster) is titled **"A Self-Checking Multi-Agent System for Explainable Stock Risk Estimation in a Thinly Traded Market: The Colombo Stock Exchange."** It is still in progress.
+
+Most risk tools give you a number and leave you to trust it. This system checks its own work before it gives an answer. It forecasts how risky each Colombo Stock Exchange (CSE) share is, backtests those risk estimates as it runs, tests whether its explanations hold up, and holds back any estimate that fails a check. Every time it holds one back, it records why.
+
+The CSE makes this harder than usual. Many shares go days without a trade. When fewer than 100 shares change hands, the exchange carries the previous close forward, so a "price" is often just yesterday's price again. Most published risk systems are built for deep, liquid markets, where this doesn't happen.
+
+## How it fits together
+
+<ArchitectureDiagram rows={'[{"title": "data", "stages": [{"label": "CSE prices", "note": "2015–2024, licensed"}, {"label": "Audit + cleaning rules"}, {"label": "Group A", "note": "98 liquid shares"}, {"label": "Features", "note": "day T−1 only"}]}, {"title": "forecast", "stages": [{"label": "GARCH(1,1)"}, {"label": "XGBoost"}, {"label": "Joint LSTM", "note": "return + volatility"}]}, {"title": "agents", "stages": [{"label": "Check the data"}, {"label": "Choose a model"}, {"label": "Estimate + backtest risk"}, {"label": "Explain + verify"}, {"label": "Release or hold"}]}]'} />
+
+There are three layers:
+
+1. **Data.** I audited the raw CSE price files and wrote a cleaning rule for every problem I found: duplicate price series hidden inside the yearly files, broken thousands separators, unrecorded share splits, and market closures. Shares are then screened for liquidity, which leaves "Group A", the 98 shares that trade often enough to model.
+2. **Forecasting models.** GARCH(1,1), the classical volatility model, runs alongside two learned models: a pooled XGBoost and an LSTM that forecasts return and volatility together. All three are compared against simple baselines.
+3. **Agents.** A team of agents sits on top of the models. They decide which model to trust, turn its forecast into a risk estimate, and check that estimate before anyone sees it.
+
+## The agents
+
+There are eight agents. All of them are deterministic: each follows fixed rules, and there is no large language model anywhere in the system.
+
+- **Data integrity agent.** Scores how reliable each share's recent data is, using the quality flags from cleaning (stale carried-forward prices, missing trading days and so on), and puts each share into a reliability tier.
+- **Regime agent.** Detects whether the market is calm or under stress, because models that work in calm periods often break in a crisis.
+- **Model arbiter.** Compares GARCH, XGBoost and the LSTM over a recent window and picks the one that has been forecasting best.
+- **Risk agent.** Turns the chosen model's forecast into Value-at-Risk (VaR) and Expected Shortfall (ES) through Monte Carlo simulation.
+- **Backtest monitor.** Keeps checking recent one-day 95% VaR estimates against what actually happened. If the backtests start failing, the system switches model.
+- **Explainer.** Uses SHAP to show which inputs drove each risk estimate.
+- **Verifier.** Tests whether those explanations are faithful (the named drivers really matter to the model) and stable (they don't change wildly from small changes to the input).
+- **Coordinator.** Runs the whole process and makes the final call. It releases an estimate, downgrades it, or withholds it, and logs the reason.
+
+This gives the system two checking loops. One asks whether the risk numbers are right, through the backtests. The other asks whether the explanations are trustworthy, through the verifier.
+
+## How I'm testing it
+
+The main question is whether the full self-checking system gives more reliable risk estimates than a fixed pipeline built from the same models. Three supporting questions back it up:
+
+- How do the learned models compare with GARCH and simple baselines on CSE data?
+- What does each checking agent contribute? I'll remove each one in turn (an ablation) and measure what changes.
+- Can the verifier catch a bad explanation? I'll test it on synthetic data where I've planted the true drivers, so I know the right answer in advance.
+
+## Keeping it honest
+
+Financial forecasting results are easy to inflate by accident, so a lot of the work goes into making that hard:
+
+- **No look-ahead.** Features for day T use data up to T−1 only, and automated leakage tests check this for every model.
+- **No test-year peeking.** Every model setting and agent threshold is chosen on validation years and fixed before any test year is scored.
+- **Every decision written down.** Each design choice is logged as Problem → Evidence → Decision → Rule.
+- **Reproducible.** Learned models run with five fixed seeds, and every input and output file is recorded with a hash.
+
+The code is in a private repository because the CSE price data is licensed and cannot be redistributed.

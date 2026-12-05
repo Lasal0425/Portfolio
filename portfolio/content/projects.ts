@@ -9,6 +9,27 @@ import type { Project } from "./schema";
  */
 export const projects: Project[] = [
   {
+    slug: "cse-risk-forecasting",
+    // Final-year research, in progress (Phases 1–2 done, Phase 3 next as of
+    // Dec 2026). Facts and numbers come from the repo's README and
+    // docs/srq1_note.md (Lasal0425/cse-risk-forecasting-fyp). The repo is
+    // private because the CSE price data is licensed, so no repoUrl: a
+    // public link would 404 for visitors.
+    title: "CSE Risk Forecasting",
+    summary:
+      "Final-year research, in progress: a self-checking multi-agent system for explainable stock risk estimation on the Colombo Stock Exchange, a thinly traded market. GARCH, XGBoost and a joint LSTM forecast volatility for 98 liquid shares over 2015–2024.",
+    status: "ready",
+    stack: ["Python", "PyTorch", "XGBoost", "GARCH (arch)", "pandas", "statsmodels", "SHAP"],
+    // Scope facts only, no results yet (Lasal's call, Dec 2026). Agent count
+    // is from decisions_log.md B1.
+    metrics: [
+      { label: "Liquid CSE shares modelled", value: "98" },
+      { label: "Study window", value: "2015–2024" },
+      { label: "Self-checking agents", value: "8" },
+    ],
+    hasCaseStudy: true,
+  },
+  {
     slug: "knowledge-assistant",
     title: "knowledge_assistant",
     // Confirmed from the repo's own README (Lasal0425/knowledge_assistant).

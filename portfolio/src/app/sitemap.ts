@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { projects, posts } from "@/lib/content";
 
-const siteUrl = "https://portfolio-murex-five-37.vercel.app";
+const siteUrl = "https://lasal-portfolio.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = ["", "/timeline", "/projects", "/writing", "/ask"].map((route) => ({

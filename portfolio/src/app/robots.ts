@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const siteUrl = "https://portfolio-murex-five-37.vercel.app";
+const siteUrl = "https://lasal-portfolio.vercel.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {
